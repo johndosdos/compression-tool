@@ -335,13 +335,16 @@ func decompress(args []string) error {
 		return fmt.Errorf("reading header -  decompressed data: %w", err)
 	}
 
-	log.Printf("DEBUG: decompressed len = %d", len(compressed))
-
 	// 4.a We need to unpack the packed bits to recreate the codewords
 	var buf bytes.Buffer
 	var processedBits int
 
 	node := root
+	if node.isLeaf() {
+		for range node.weight {
+			buf.WriteByte(node.char)
+		}
+	}
 
 	for _, packedByte := range compressed {
 		for bitPosition := 7; bitPosition >= 0; bitPosition-- {
@@ -362,7 +365,6 @@ func decompress(args []string) error {
 			if node.isLeaf() {
 				buf.WriteByte(node.char)
 				node = root
-				continue
 			}
 		}
 	}
